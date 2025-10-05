@@ -1,0 +1,2 @@
+# Platera
+Éttermi menedzsment rendszer
