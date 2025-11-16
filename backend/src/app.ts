@@ -9,11 +9,13 @@ app.use(express.json());
 // Routeok importálása
 import restaurantRouter from './routes/restaurant';
 import menuRouter from './routes/menu';
+import authRouter from './routes/auth';
 import categoryRouter from './routes/category';
 
 // Routeok
 app.use('/api/restaurant', restaurantRouter);
 app.use('/api/menu', menuRouter);
+app.use('/api/auth', authRouter);
 app.use('/api/categories', categoryRouter);
 
 // Teszt endpoint
