@@ -1,24 +1,50 @@
 import axios from 'axios';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
+import { API_BASE_URL, HTTP_STATUS, REQUEST_TIMEOUT } from '../config/constants';
+import storageService from '../utils/storage';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 30000,
+  timeout: REQUEST_TIMEOUT,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
+// Request interceptor - Add auth token to requests
 api.interceptors.request.use(
   (config) => {
-    const token = sessionStorage.getItem('access_token');
+    const token = storageService.getToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Response interceptor - Handle errors globally
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response) {
+      const { status } = error.response;
+
+      // Handle unauthorized - clear auth and redirect to login
+      if (status === HTTP_STATUS.UNAUTHORIZED) {
+        storageService.clearAuth();
+        window.location.href = '/login';
+      }
+
+      // Handle forbidden
+      if (status === HTTP_STATUS.FORBIDDEN) {
+        window.location.href = '/unauthorized';
+      }
+    }
+
+    return Promise.reject(error);
+  }
 );
 
 export default api;

@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
+
+import { ROUTES } from '../config/constants';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -7,6 +10,7 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -14,21 +18,13 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:3000/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await response.json();
+      const result = await login(email, password);
 
-      if (!response.ok) {
-        setError(data.error || 'Bejelentkezési hiba');
-        return;
+      if (result.success) {
+        navigate(result.redirectPath, { replace: true });
+      } else {
+        setError(result.error || 'Bejelentkezési hiba');
       }
-
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
-      navigate('/');
     } catch (err) {
       setError('Bejelentkezési hiba');
     } finally {
@@ -39,6 +35,7 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-zinc-950 flex items-center justify-center px-4">
       <div className="w-full max-w-md">
+        {/* Logo/Title */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-purple-600 to-purple-400 bg-clip-text text-transparent">
             Platera
@@ -46,8 +43,10 @@ const Login = () => {
           <p className="text-zinc-400">Bejelentkezés</p>
         </div>
 
+        {/* Login Form */}
         <div className="bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-800 p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Email Input */}
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-zinc-300 mb-2">
                 Email cím
@@ -63,6 +62,7 @@ const Login = () => {
               />
             </div>
 
+            {/* Password Input */}
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-zinc-300 mb-2">
                 Jelszó
@@ -78,30 +78,38 @@ const Login = () => {
               />
             </div>
 
+            {/* Error Message */}
             {error && (
               <div className="bg-red-950 border border-red-800 text-red-300 px-4 py-3 rounded-lg text-sm">
                 {error}
               </div>
             )}
 
+            {/* Submit Button */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-purple-600/50"
             >
               {loading ? 'Bejelentkezés...' : 'Bejelentkezés'}
             </button>
           </form>
 
+          {/* Additional Links */}
           <div className="mt-6 text-center">
             <button
-              onClick={() => navigate('/')}
+              onClick={() => navigate(ROUTES.HOME)}
               className="text-purple-400 hover:text-purple-300 text-sm transition-colors"
             >
               Vissza a főoldalra
             </button>
           </div>
         </div>
+
+        {/* Footer Text */}
+        <p className="text-center text-zinc-500 text-sm mt-6">
+          © 2026 Platera. Minden jog fenntartva.
+        </p>
       </div>
     </div>
   );

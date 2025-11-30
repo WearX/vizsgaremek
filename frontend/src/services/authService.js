@@ -1,13 +1,20 @@
 import api from './api';
+import { API_ENDPOINTS } from '../config/constants';
+import storageService from '../utils/storage';
 
 class AuthService {
   async login(email, password) {
     try {
-      const response = await api.post('/auth/login', { email, password });
+      const response = await api.post(API_ENDPOINTS.AUTH.LOGIN, {
+        email,
+        password,
+      });
+
       const { token, user } = response.data;
 
-      sessionStorage.setItem('access_token', token);
-      sessionStorage.setItem('user', JSON.stringify(user));
+      // Store auth data
+      storageService.setToken(token);
+      storageService.setUser(user);
 
       return { user, token };
     } catch (error) {
@@ -16,28 +23,34 @@ class AuthService {
   }
 
   async logout() {
-    sessionStorage.removeItem('access_token');
-    sessionStorage.removeItem('user');
+    try {
+      storageService.clearAuth();
+    } catch (error) {
+      storageService.clearAuth();
+      throw this.handleError(error);
+    }
   }
 
   getCurrentUser() {
-    const user = sessionStorage.getItem('user');
-    return user ? JSON.parse(user) : null;
+    return storageService.getUser();
   }
 
   isAuthenticated() {
-    return !!sessionStorage.getItem('access_token');
+    return storageService.isAuthenticated();
   }
 
   getUserRole() {
-    const user = this.getCurrentUser();
-    return user?.role || null;
+    return storageService.getUserRole();
   }
 
   hasRole(roles) {
     const userRole = this.getUserRole();
     if (!userRole) return false;
-    if (Array.isArray(roles)) return roles.includes(userRole);
+
+    if (Array.isArray(roles)) {
+      return roles.includes(userRole);
+    }
+
     return userRole === roles;
   }
 
@@ -45,7 +58,12 @@ class AuthService {
     if (error.response?.data?.error) {
       return new Error(error.response.data.error);
     }
-    return error.message ? error : new Error('Ismeretlen hiba');
+
+    if (error.message) {
+      return error;
+    }
+
+    return new Error('Ismeretlen hiba');
   }
 }
 
