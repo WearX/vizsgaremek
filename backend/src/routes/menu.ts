@@ -1,16 +1,25 @@
 import { Router } from 'express';
 import * as menuController from '../controllers/menuController';
-import verifyToken from '../middleware/authMiddleware';
+import verifyToken, { requireRole } from '../middleware/authMiddleware';
 
 const router = Router();
 
-// GET - összes étel lekérése (public)
+// GET - osszes etel lekerese (public)
 router.get('/', menuController.getAllMenu);
 
-// GET - ételek lekérése kategóriák szerint
+// GET - etelek lekerese kategoriak szerint (must be before /:id)
 router.get('/category/:id', menuController.getMenuByCategory);
 
-// GET - étel lekérése ID alapján (public)
+// GET - etel lekerese ID alapjan (public)
 router.get('/:id', menuController.getMenuById);
+
+// POST - uj etel hozzaadasa (admin only)
+router.post('/', verifyToken, requireRole('admin'), menuController.addMenuItem);
+
+// PUT - etel frissitese ID alapjan (admin only)
+router.put('/:id', verifyToken, requireRole('admin'), menuController.updateMenuItem);
+
+// DELETE - etel torlese ID alapjan (admin only)
+router.delete('/:id', verifyToken, requireRole('admin'), menuController.deleteMenuItem);
 
 export default router;
