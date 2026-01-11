@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import HomePage from './pages/HomePage';
+import AdminDashboard from './pages/AdminDashboard';
 import WaiterDashboard from './pages/WaiterDashboard';
 import { Login } from './components';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -15,6 +16,14 @@ function App() {
           <Route path={ROUTES.HOME} element={<HomePage />} />
           <Route path={ROUTES.LOGIN} element={<Login />} />
 
+          <Route
+            path={ROUTES.ADMIN}
+            element={
+              <ProtectedRoute allowedRoles={[USER_ROLES.ADMIN]}>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path={ROUTES.WAITER}
             element={
