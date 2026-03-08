@@ -1,0 +1,3 @@
+// Ensure config module doesn't crash on import.
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-key-for-jest';
+process.env.NODE_ENV = 'test';
